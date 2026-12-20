@@ -42,3 +42,18 @@ test('amount must be greater than zero', async ({ page }) => {
   // Verify that the balance remains unchanged
   await expect(page.getByTestId('balance')).toHaveText('$1,000.00');
 });
+
+test('minimum transfer amount of one cent', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Beneficiary').selectOption('alex');
+  await page.getByLabel('Amount (USD)').fill('0.01');
+
+  await page.getByRole('button', { name: 'Transfer' }).click();
+
+  await expect(page.getByRole('status'))
+    .toContainText('Transfer successful');
+
+  await expect(page.getByTestId('balance'))
+    .toHaveText('$999.99');
+});
